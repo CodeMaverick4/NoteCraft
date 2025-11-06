@@ -10,6 +10,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
+import { getDatabase, ref, set } from 'firebase/database';
 
 function App() {
   const [authOpen, setAuthOpen] = useState(false);
@@ -36,17 +37,41 @@ function App() {
       alert(e.message);
     }
   }
-  async function handleSignup(email, password) {
+
+  async function handleSignup(email, password, displayName, setError) {
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      setAuthOpen(false);
+      const resp = await createUserWithEmailAndPassword(auth, email, password);
+      const uid = resp.user.uid;
+      await set(
+        ref(getDatabase(), `notecraft/users/${uid}`),
+        {
+          email: email.toLowerCase(),
+          displayName,
+          createdAt: Date.now()
+        }
+      );
+      // ...continue with login flow, close modal, etc.
+      setAuthOpen(false); 
     } catch (e) {
-      alert(e.message);
+      setError && setError(e.message);
     }
   }
+
   async function handleLogout() {
     await signOut(auth);
   }
+
+  useEffect(() => {
+    // Set loading true on mount
+    useAuthStore.getState().setLoading(true);
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      useAuthStore.getState().setUser(user || null);
+      // On first call, loading automatically set to false
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   return (
     <div>

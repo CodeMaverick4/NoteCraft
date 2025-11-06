@@ -6,6 +6,8 @@ export function AuthModal({ open, onClose, onLogin, onSignup, isSignup = false, 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState(""); // For signup
   const [error, setError] = useState("");
+  const [displayName, setDisplayName] = useState(""); // Add this
+
 
   if (!open) return null;
 
@@ -16,12 +18,9 @@ export function AuthModal({ open, onClose, onLogin, onSignup, isSignup = false, 
       setError("Email and password required.");
       return;
     }
-    if (mode === "signup" && password !== confirm) {
-      setError("Passwords do not match!");
-      return;
-    }
-    if (mode === "login") await onLogin(email, password, setError);
-    else await onSignup(email, password, setError);
+    if (mode === "signup") await onSignup(email, password, displayName, setError);
+    else await onLogin(email, password, setError);
+
   }
 
   return (
@@ -60,7 +59,7 @@ export function AuthModal({ open, onClose, onLogin, onSignup, isSignup = false, 
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             disabled={loading}
           />
-          {mode === "signup" && (
+          {/* {mode === "signup" && (
             <input
               type="password"
               className="p-2 rounded-lg border-2 border-gray-300 bg-white w-full font-medium outline-none text-base"
@@ -70,7 +69,20 @@ export function AuthModal({ open, onClose, onLogin, onSignup, isSignup = false, 
               autoComplete="new-password"
               disabled={loading}
             />
+          )} */}
+
+          {mode === "signup" && (
+            <input
+              type="text"
+              className="p-2 rounded-lg border-2 border-gray-300 bg-white w-full font-medium outline-none text-base"
+              placeholder="Full Name"
+              value={displayName}
+              onChange={e => setDisplayName(e.target.value)}
+              disabled={loading}
+              required
+            />
           )}
+
           {error && <div className="text-red-600 text-xs mt-1">{error}</div>}
           <div className="relative border-2 flex justify-content-center align-items-center mt-3">
             <button
